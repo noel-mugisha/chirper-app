@@ -7,7 +7,6 @@
             @if ($chirp->user)
                 <div class="avatar">
                     <div class="size-10 rounded-full">
-                        {{-- FIXED: Removed the < > symbols --}}
                         <img src="https://avatars.laravel.cloud/{{ urlencode($chirp->user->email) }}"
                              alt="{{ $chirp->user->name }}'s avatar" class="rounded-full" />
                     </div>
@@ -15,7 +14,6 @@
             @else
                 <div class="avatar placeholder">
                     <div class="size-10 rounded-full">
-                        {{-- FIXED: Removed the < > symbols --}}
                         <img src="https://avatars.laravel.cloud/f61123d5-0b27-434c-a4ae-c653c7fc9ed6?vibe=stealth"
                              alt="Anonymous User" class="rounded-full" />
                     </div>
@@ -30,20 +28,29 @@
                         <span class="text-sm font-semibold">{{ $chirp->user ? $chirp->user->name : 'Anonymous' }}</span>
                         <span class="text-base-content/60">·</span>
                         <span class="text-sm text-base-content/60">{{ $chirp->created_at->diffForHumans() }}</span>
+
+                        {{-- Edited Label Logic: Only shows if updated_at is more than 5 seconds after created_at --}}
                         @if ($chirp->updated_at->gt($chirp->created_at->addSeconds(5)))
                             <span class="text-base-content/60">·</span>
                             <span class="text-sm text-base-content/60 italic">edited</span>
                         @endif
                     </div>
 
-                    {{-- Action Buttons (Edit/Delete) --}}
-
+                    {{-- Action Buttons: Only visible if the user is authorized to update the chirp --}}
                     @can('update', $chirp)
                         <div class="flex gap-1">
-                            <a href="/chirps/{{ $chirp->id }}/edit" class="btn btn-ghost btn-xs"> Edit </a>
-                            <form method="POST" action="/chirps/{{ $chirp->id }}"> @csrf @method('DELETE') <button
-                                    type="submit" onclick="return confirm('Are you sure you want to delete this chirp?')"
-                                    class="btn btn-ghost btn-xs text-error"> Delete </button>
+                            <a href="/chirps/{{ $chirp->id }}/edit" class="btn btn-ghost btn-xs">
+                                Edit
+                            </a>
+
+                            <form method="POST" action="/chirps/{{ $chirp->id }}">
+                                @csrf
+                                @method('DELETE')
+                                <button type="submit"
+                                        onclick="return confirm('Are you sure you want to delete this chirp?')"
+                                        class="btn btn-ghost btn-xs text-error">
+                                    Delete
+                                </button>
                             </form>
                         </div>
                     @endcan
